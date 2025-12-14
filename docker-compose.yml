@@ -1,0 +1,40 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+
+  idp:
+    build:
+      context: .
+      dockerfile: apps/idp/Dockerfile
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      IDCAPTCHA_ORIGIN: http://localhost:3000
+      IDCAPTCHA_RPID: localhost
+      IDCAPTCHA_REDIS_URL: redis://redis:6379
+      IDCAPTCHA_CHALLENGE_TTL_SEC: 300
+      IDCAPTCHA_REFRESH_DAYS: 14
+      IDCAPTCHA_DEVICE_TTL_DAYS: 90
+    ports:
+      - "3000:3000"
+    depends_on:
+      - redis
+    volumes:
+      - ./apps/idp/data:/app/apps/idp/data
+
+  demo-site:
+    build:
+      context: .
+      dockerfile: apps/demo-site/Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      - idp
+
+volumes:
+  redis_data:

@@ -1,0 +1,9 @@
+node_modules
+
+# IdP optional DB assets (do not commit)
+apps/idp/data/IP2LOCATION*.BIN*
+apps/idp/data/IP2PROXY*.BIN*
+apps/idp/data/ip2asn-v4.tsv
+apps/idp/data/ip2asn-v6.tsv
+apps/idp/data/ip2asn-v4.tsv.gz
+apps/idp/data/ip2asn-v6.tsv.gz

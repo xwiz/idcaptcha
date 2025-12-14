@@ -1,0 +1,15 @@
+{
+  "name": "idcaptcha",
+  "private": true,
+  "packageManager": "pnpm@9.15.2",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:idp": "pnpm -C apps/idp dev",
+    "build:idp": "pnpm -C apps/idp build",
+    "dev:demo": "pnpm -C apps/demo-site dev",
+    "build:demo": "pnpm -C apps/demo-site build",
+    "test:idp": "pnpm -C apps/idp test"
+  }
+}

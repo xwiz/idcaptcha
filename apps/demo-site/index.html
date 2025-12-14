@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IdCaptcha Demo</title>
+    <style>
+      :root { color-scheme: light; }
+      body { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; margin: 0; background: #0b1220; color: #e5e7eb; }
+      .wrap { max-width: 980px; margin: 0 auto; padding: 32px 16px; }
+      .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+      @media (min-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } }
+      .card { background: rgba(17, 24, 39, 0.9); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 14px; padding: 16px; }
+      .title { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 8px 0; }
+      .muted { color: #9ca3af; font-size: 14px; line-height: 1.5; }
+      .btnrow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+      button { border: 1px solid rgba(255,255,255,0.12); background: #111827; color: #fff; border-radius: 12px; padding: 12px 14px; font-weight: 700; cursor: pointer; }
+      button.primary { background: linear-gradient(135deg, #2563eb, #7c3aed); border: 0; }
+      button:disabled { opacity: 0.6; cursor: not-allowed; }
+      pre { background: rgba(2, 6, 23, 0.8); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 12px; padding: 12px; overflow: auto; white-space: pre-wrap; word-break: break-word; margin: 12px 0 0 0; min-height: 180px; }
+      code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+      .pill { display: inline-block; padding: 4px 10px; border-radius: 999px; background: rgba(37, 99, 235, 0.18); border: 1px solid rgba(37, 99, 235, 0.3); color: #bfdbfe; font-weight: 700; font-size: 12px; }
+      a { color: #93c5fd; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="card" style="margin-bottom: 16px;">
+        <div class="pill">IdCaptcha</div>
+        <h1 class="title">Demo: Captcha-less verify + OIDC-like login</h1>
+        <div class="muted">
+          This demo embeds a single script from the IdCaptcha IdP and calls either <code>idcaptcha.verify()</code> or <code>idcaptcha.login()</code>.
+          Start the IdP at <a href="http://localhost:3000/health" target="_blank" rel="noreferrer">http://localhost:3000</a> and this site at <code>http://localhost:5173</code>.
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h2 style="margin:0 0 6px 0;">Captcha replacement</h2>
+          <div class="muted">Get a short-lived signed proof token that your server can verify using JWKS.</div>
+          <div class="btnrow">
+            <button class="primary" id="btnVerify">Verify</button>
+            <button id="btnVerifyTrusted">Verify (require trusted device)</button>
+            <button id="btnVerifyServer">Verify token via IdP</button>
+          </div>
+          <pre id="outVerify"></pre>
+        </div>
+
+        <div class="card">
+          <h2 style="margin:0 0 6px 0;">Google-login-like signup</h2>
+          <div class="muted">Get an <code>idToken</code> + <code>accessToken</code>. The popup can optionally collect profile details and ask for consent.</div>
+          <div class="btnrow">
+            <button class="primary" id="btnLogin">Continue with IdCaptcha</button>
+            <button id="btnLoginTrusted">Continue (require trusted device)</button>
+            <button id="btnUserinfo">Call userinfo</button>
+          </div>
+          <pre id="outLogin"></pre>
+        </div>
+      </div>
+    </div>
+
+    <script src="http://localhost:3000/idcaptcha.js" data-sitekey="demo" data-idp="http://localhost:3000"></script>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

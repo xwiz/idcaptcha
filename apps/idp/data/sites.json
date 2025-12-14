@@ -1,0 +1,14 @@
+{
+  "demo": {
+    "allowedOrigins": ["http://localhost:5173"],
+    "name": "Local Demo",
+    "logoUrl": "http://localhost:3000/assets/idcaptcha-logo.svg",
+    "theme": {
+      "accent": "#2563eb",
+      "accentText": "#ffffff"
+    },
+    "policy": {
+      "trustedDeviceDays": 14
+    }
+  }
+}

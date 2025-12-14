@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>IdCaptcha</title>
+    <style>
+      :root { --idcaptcha-accent: #111827; --idcaptcha-accent-text: white; }
+      body { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; padding: 20px; }
+      .card { max-width: 420px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; }
+      .brand { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+      .brandLogo { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; background: #f3f4f6; display: none; }
+      .brandName { font-weight: 800; font-size: 14px; color: #111827; }
+      .brandMeta { margin-top: 2px; color: #6b7280; font-size: 12px; }
+      button { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--idcaptcha-accent, #111827); background: var(--idcaptcha-accent, #111827); color: var(--idcaptcha-accent-text, white); font-weight: 600; cursor: pointer; }
+      button.secondary { margin-top: 10px; background: white; color: #111827; }
+      button.tertiary { margin-top: 10px; background: #f3f4f6; color: #111827; border-color: #e5e7eb; }
+      .muted { margin-top: 10px; color: #6b7280; font-size: 13px; }
+      .status { margin-top: 12px; font-size: 14px; }
+      code { background: #f3f4f6; padding: 2px 6px; border-radius: 6px; }
+      input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #e5e7eb; margin-top: 8px; font-size: 14px; }
+      textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #e5e7eb; margin-top: 8px; font-size: 14px; resize: vertical; min-height: 74px; }
+      select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #e5e7eb; margin-top: 8px; font-size: 14px; background: white; }
+      .row { margin-top: 10px; }
+      .check { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+      .check input { width: auto; margin: 0; }
+      video { width: 100%; border-radius: 12px; background: #111827; margin-top: 8px; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="brand">
+        <img id="brandLogo" class="brandLogo" alt="" />
+        <div>
+          <div id="brandName" class="brandName"></div>
+          <div id="brandMeta" class="brandMeta"></div>
+        </div>
+      </div>
+      <h2 id="title" style="margin-top:0">Verify you’re human</h2>
+      <div id="subtitle" class="muted">This uses a passkey on this device. No email. No password.</div>
+
+      <div id="loginForm" style="display:none; margin-top: 12px;">
+        <div class="muted" style="margin-top:0">IdCaptcha identity (one per device)</div>
+        <div class="row">
+          <input id="username" autocomplete="username" placeholder="username@idcaptcha.app" />
+        </div>
+        <div class="muted" id="usernameStatus" style="margin-top:6px"></div>
+
+        <div class="muted" style="margin-top:0">Optional profile (share only if you want)</div>
+        <div class="row">
+          <input id="name" autocomplete="name" placeholder="Official name (optional)" />
+        </div>
+        <div class="row">
+          <input id="displayName" autocomplete="nickname" placeholder="Display name (optional)" />
+        </div>
+        <div class="row">
+          <input id="alt1" placeholder="Alternate name 1 (optional)" />
+          <input id="alt2" placeholder="Alternate name 2 (optional)" />
+          <input id="alt3" placeholder="Alternate name 3 (optional)" />
+        </div>
+        <div class="row">
+          <input id="email" autocomplete="email" placeholder="Email (optional)" />
+        </div>
+        <div class="row">
+          <input id="birthdate" type="date" placeholder="Birthday (optional)" />
+        </div>
+        <div class="row">
+          <select id="gender">
+            <option value="">Gender (optional)</option>
+            <option value="female">Female</option>
+            <option value="male">Male</option>
+            <option value="nonbinary">Non-binary</option>
+            <option value="other">Other</option>
+            <option value="prefer_not_to_say">Prefer not to say</option>
+          </select>
+        </div>
+        <div class="row">
+          <textarea id="bio" placeholder="Bio (optional)"></textarea>
+        </div>
+        <div class="row">
+          <input id="pictureUrl" placeholder="Picture URL (optional)" />
+        </div>
+
+        <div class="muted">Permissions</div>
+        <div id="scopeControls"></div>
+      </div>
+
+      <div id="trustStep" style="display:none; margin-top: 12px;">
+        <div class="muted" style="margin-top:0">Device</div>
+        <div class="check">
+          <input id="trustDevice" type="checkbox" checked />
+          <div id="trustLabel">Trust this device</div>
+        </div>
+        <div class="muted" id="trustHint" style="margin-top:6px"></div>
+      </div>
+
+      <div id="fallback" style="display:none; margin-top: 12px;">
+        <div class="muted" style="margin-top:0">Other ways to continue</div>
+        <button id="fallbackCamera" class="tertiary" type="button">Use camera presence check (local only)</button>
+        <button id="fallbackApp" class="tertiary" type="button">Use IdCaptcha mobile app code</button>
+
+        <div id="cameraBox" style="display:none; margin-top: 10px;">
+          <div class="muted" style="margin-top:0">Your camera stream stays on this device.</div>
+          <video id="cameraVideo" autoplay playsinline></video>
+          <button id="cameraDone" class="secondary" type="button">I’m here</button>
+        </div>
+
+        <div id="appBox" style="display:none; margin-top: 10px;">
+          <div class="muted" style="margin-top:0">Enter a code from the IdCaptcha mobile app.</div>
+          <input id="appCode" inputmode="numeric" autocomplete="one-time-code" placeholder="Code" />
+          <button id="appSubmit" class="secondary" type="button">Submit code</button>
+        </div>
+      </div>
+
+      <div id="status" class="status"></div>
+      <button id="continue">Continue</button>
+      <button id="cancel" class="secondary">Cancel</button>
+      <div class="muted" id="details"></div>
+    </div>
+    <script src="/popup.js"></script>
+  </body>
+</html>
